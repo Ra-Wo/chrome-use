@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' ws: wss:;"
+    />
+    <title>Chrome Use</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Header (42px, single hairline) -->
+      <header class="app-header">
+        <div class="header-left">
+          <div class="brand" aria-label="Chrome Use">
+            <svg class="brand-mark" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4l14 7.2-6.1 1.7L11.2 19 5 4Z" />
+            </svg>
+            <span class="brand-title">Chrome Use</span>
+          </div>
+          <span class="header-sep" aria-hidden="true">/</span>
+          <div id="conn-status" class="conn-status status-disconnected" role="status" aria-live="polite">
+            <span class="conn-dot" aria-hidden="true"></span>
+            <span id="conn-status-label" class="conn-label">Offline</span>
+          </div>
+        </div>
+
+        <button
+          id="btn-settings"
+          class="icon-btn"
+          type="button"
+          title="Settings"
+          aria-label="Open settings"
+          aria-expanded="false"
+          aria-controls="settings-view"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Control Strip (single flat row) -->
+      <section class="control-strip" aria-label="Bridge connection controls">
+        <div class="control-meta">
+          <span id="endpoint-text" class="endpoint-text mono">127.0.0.1:8765</span>
+          <span id="tab-sep" class="meta-sep hidden" aria-hidden="true">·</span>
+          <span id="active-tab-label" class="tab-label hidden"></span>
+        </div>
+        <div class="control-actions">
+          <button id="btn-stop" class="btn btn-danger btn-xs hidden" type="button" title="Cancel active tool call">Stop</button>
+          <button id="btn-connect" class="btn btn-primary btn-xs" type="button">Connect</button>
+        </div>
+      </section>
+
+      <!-- Error Strip (only shown on connection error) -->
+      <div id="error-slot" class="error-slot"></div>
+
+      <!-- Main Feed Viewport -->
+      <main id="feed-scroll" class="feed-scroll" role="log" aria-live="polite" aria-relevant="additions text">
+        <div id="empty-state" class="empty-state"></div>
+
+        <section id="activity-section" class="activity-section hidden" aria-label="Activity log">
+          <div class="section-bar">
+            <span id="activity-heading" class="section-bar-title">Activity · 0</span>
+            <button id="btn-clear-logs" class="link-btn" type="button">Clear</button>
+          </div>
+          <div id="activity-list" class="activity-list"></div>
+        </section>
+      </main>
+
+      <!-- Anchored Confirmation Bar (above bottom utility bar) -->
+      <div id="confirm-slot" class="confirm-slot"></div>
+
+      <!-- Toast Region -->
+      <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+      <!-- Bottom Utility Bar (36px, single top hairline) -->
+      <footer class="utility-bar" aria-label="Execution toggles">
+        <div class="utility-toggles">
+          <button id="qt-cdp" class="util-toggle" type="button" aria-pressed="false" title="Use Chrome Debugger (CDP) trusted input">
+            <span class="util-indicator" aria-hidden="true"></span>
+            <span>CDP</span>
+          </button>
+          <button id="qt-marks" class="util-toggle is-active" type="button" aria-pressed="true" title="Include Set-of-Marks overlays on screenshots">
+            <span class="util-indicator" aria-hidden="true"></span>
+            <span>Marks</span>
+          </button>
+          <button id="qt-confirm" class="util-toggle is-active" type="button" aria-pressed="true" title="Ask the MCP agent to confirm sensitive actions in chat">
+            <span class="util-indicator" aria-hidden="true"></span>
+            <span>Confirm</span>
+          </button>
+        </div>
+        <span id="log-count-text" class="utility-count mono">0</span>
+      </footer>
+
+      <!-- Full-Panel Settings View -->
+      <aside
+        id="settings-view"
+        class="settings-view hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+      >
+        <div class="settings-header">
+          <button id="btn-settings-back" class="back-btn" type="button" aria-label="Back to activity">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            <span>Back</span>
+          </button>
+          <h2 id="settings-title" class="settings-title">Settings</h2>
+          <span class="settings-header-spacer" aria-hidden="true"></span>
+        </div>
+
+        <form id="settings-form" class="settings-body" novalidate>
+          <!-- Group: Connection -->
+          <section class="settings-group">
+            <div class="group-heading">Connection</div>
+
+            <div class="setting-row setting-row-inline">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-port">Port</label>
+                <span class="setting-desc mono">ws://127.0.0.1:&lt;port&gt;</span>
+              </div>
+              <input
+                id="setting-port"
+                class="text-input mono input-port"
+                type="number"
+                min="1024"
+                max="65535"
+                step="1"
+                value="8765"
+              />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label-row">
+                <label class="setting-label" for="setting-token">Auth token</label>
+                <span class="setting-optional">Optional</span>
+              </div>
+              <div class="input-row">
+                <div class="input-with-action flex-1">
+                  <input
+                    id="setting-token"
+                    class="text-input mono"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Shared secret for CHROME_USE_TOKEN"
+                  />
+                  <button id="btn-toggle-token" class="input-action-btn" type="button" aria-label="Show auth token" title="Show/hide token">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+                      <circle cx="12" cy="12" r="2.8" />
+                    </svg>
+                  </button>
+                </div>
+                <button id="btn-gen-token" class="btn btn-secondary btn-sm" type="button">Generate</button>
+              </div>
+            </div>
+
+            <div class="setting-row setting-row-inline">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-autoconnect">Auto-connect</label>
+                <span class="setting-desc">Reconnect automatically on browser startup</span>
+              </div>
+              <input id="setting-autoconnect" class="switch-input" type="checkbox" role="switch" />
+            </div>
+          </section>
+
+          <!-- Group: Execution -->
+          <section class="settings-group">
+            <div class="group-heading">Execution</div>
+
+            <div class="setting-row setting-row-inline">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-cdp">Trusted CDP input</label>
+                <span class="setting-desc">Dispatch mouse &amp; key events via Debugger</span>
+              </div>
+              <input id="setting-cdp" class="switch-input" type="checkbox" role="switch" />
+            </div>
+
+            <div class="setting-row setting-row-inline">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-marks">Element marks (SoM)</label>
+                <span class="setting-desc">Overlay numbered badges on screenshots</span>
+              </div>
+              <input id="setting-marks" class="switch-input" type="checkbox" role="switch" />
+            </div>
+
+            <div class="setting-row setting-row-inline">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-confirm">Confirm sensitive actions</label>
+                <span class="setting-desc">MCP agent asks you to confirm payments, deletes, and sends in chat</span>
+              </div>
+              <input id="setting-confirm" class="switch-input" type="checkbox" role="switch" />
+            </div>
+          </section>
+
+          <!-- Group: Site rules -->
+          <section class="settings-group">
+            <div class="group-heading">Site rules</div>
+
+            <div class="setting-row">
+              <label class="setting-label" for="setting-blocked-domains">Blocked domains</label>
+              <textarea
+                id="setting-blocked-domains"
+                class="text-area mono"
+                rows="2"
+                placeholder="bank.example.com"
+                spellcheck="false"
+              ></textarea>
+              <span class="setting-desc">One host per line. Denied for all MCP tools.</span>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label-row">
+                <label class="setting-label" for="setting-allowed-domains">Allowed domains</label>
+                <span class="setting-optional">Optional</span>
+              </div>
+              <textarea
+                id="setting-allowed-domains"
+                class="text-area mono"
+                rows="2"
+                placeholder="Leave blank to allow non-blocked sites"
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </section>
+
+          <!-- Group: Appearance -->
+          <section class="settings-group">
+            <div class="group-heading">Appearance</div>
+
+            <div class="setting-row setting-row-inline">
+              <span class="setting-label">Theme</span>
+              <div id="theme-pills" class="segmented-control" role="radiogroup" aria-label="Theme preference">
+                <button type="button" class="seg-btn" data-theme-value="dark" role="radio" aria-checked="true">Dark</button>
+                <button type="button" class="seg-btn" data-theme-value="light" role="radio" aria-checked="false">Light</button>
+                <button type="button" class="seg-btn" data-theme-value="system" role="radio" aria-checked="false">System</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Group: MCP config -->
+          <section class="settings-group">
+            <div class="group-heading-row">
+              <span class="group-heading">MCP config</span>
+              <span id="mcp-path-badge" class="source-label">Placeholder</span>
+            </div>
+
+            <div class="setting-row">
+              <div id="mcp-tabs" class="segmented-control segmented-full" role="tablist" aria-label="MCP client preset">
+                <button type="button" class="seg-btn is-selected" data-mcp-tab="antigravity" role="tab" aria-selected="true">Cursor / AGY</button>
+                <button type="button" class="seg-btn" data-mcp-tab="claude" role="tab" aria-selected="false">Claude</button>
+                <button type="button" class="seg-btn" data-mcp-tab="cli" role="tab" aria-selected="false">CLI</button>
+              </div>
+
+              <div class="code-frame">
+                <div class="code-frame-bar">
+                  <span id="mcp-code-label" class="code-frame-label mono">mcpServers</span>
+                  <button id="btn-copy-config" class="code-copy-btn" type="button">Copy</button>
+                </div>
+                <pre id="mcp-config-preview" class="code-frame-body mono"></pre>
+              </div>
+
+              <span id="mcp-path-helper" class="setting-desc">Replace /path/to/chrome-use with your local repo folder.</span>
+            </div>
+          </section>
+        </form>
+
+        <div class="settings-footer">
+          <button id="btn-reset-settings" class="btn btn-secondary" type="button">Reset</button>
+          <button id="btn-save-settings" class="btn btn-primary" type="submit" form="settings-form">Save</button>
+        </div>
+      </aside>
+
+      <!-- Screenshot Lightbox -->
+      <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+        <div class="lightbox-backdrop"></div>
+        <div class="lightbox-content">
+          <div class="lightbox-header">
+            <span id="lightbox-caption" class="lightbox-caption mono">Screenshot</span>
+            <button id="btn-lightbox-close" class="icon-btn" type="button" aria-label="Close preview">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <img id="lightbox-img" class="lightbox-img" alt="Captured browser screenshot" />
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "chrome-use",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local MCP bridge connecting AI agents to Chrome via WebSocket (Manifest V3)",
+  "type": "module",
+  "bin": {
+    "chrome-use-mcp": "dist/mcp-server.js"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "mcp": "node dist/mcp-server.js"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  }
+}
