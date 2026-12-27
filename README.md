@@ -1,3 +1,5 @@
+![Chrome Use — MCP server and browser bridge for AI agents](assets/banner.jpg)
+
 # Chrome Use
 
 A local **Model Context Protocol (MCP)** server and **Chrome Manifest V3** extension bridge that lets any MCP-compatible AI agent (**Antigravity**, **Claude Desktop**, **Cursor**, **ChatGPT / Codex**, etc.) control your real Chrome browser — using your existing tabs and logins, with **no API keys or built-in LLM** inside the extension.
